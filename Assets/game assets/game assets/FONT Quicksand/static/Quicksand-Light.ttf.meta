@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: 1c75d56134e7dd74a82943a71279cc84
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Quicksand
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 994a5ffb67e592c48810b402ed060bd1, type: 3}
+  - {fileID: 12800000, guid: 4bab43af83060d440acc0916f425b61a, type: 3}
+  - {fileID: 12800000, guid: 4ac76780497bdeb43a02de28c5d24ed6, type: 3}
+  - {fileID: 12800000, guid: 96c267b5433f36c49a7bfa2c5d42881a, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
