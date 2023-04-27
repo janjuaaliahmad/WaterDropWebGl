@@ -149,32 +149,31 @@ public class WaterBottle : MonoBehaviour
             int sc = int.Parse(score.text);
             sc++;
             score.text = sc.ToString();   
-            if (sc>10)
+            if (sc==10)
             {
                 speedx++;
-                StaticValues.spawnSpeed -=.7f;
+                StaticValues.spawnSpeed -=.5f;
             }
-            if (sc >= 30)
-            {
-                speedx++;
-                StaticValues.spawnSpeed -= .8f;
-            }
-            if (sc >= 40)
-            {
-                speedx++;
-                StaticValues.spawnSpeed -= .5f;
-            }
-            if (sc >= 50)
-            {
-                speedx++;
-                StaticValues.spawnSpeed -= .5f;
-            }
-            if (sc >= 60)
+            if (sc == 30)
             {
                 speedx++;
                 StaticValues.spawnSpeed -= .2f;
             }
-
+            if (sc == 40)
+            {
+                speedx++;
+                StaticValues.spawnSpeed -= .3f;
+            }
+            if (sc == 50)
+            {
+                speedx++;
+                StaticValues.spawnSpeed -= .2f;
+            }
+            if (sc == 60)
+            {
+                speedx++;
+                StaticValues.spawnSpeed -= .5f;
+            }
         }
         if (collision.gameObject.CompareTag("PlasticBottle"))
         {
