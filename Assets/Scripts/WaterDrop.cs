@@ -17,27 +17,25 @@ public class WaterDrop : MonoBehaviour
         rig = GetComponent<Rigidbody2D>();
         
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Base"))
         {
-            
             rig.bodyType = RigidbodyType2D.Static;
-
             full.SetActive(false);
             Destroy(full);
-
             Splash.SetActive(true);
             this.GetComponent<BoxCollider2D>().isTrigger = true;
             
             Invoke("DestroyWaterDrop", StaticValues.MaxLifeTimeAfterCollision);
+        }
+        if(collision.gameObject.CompareTag("PlasticBottle"))
+        {
+            DestroyWaterDrop();
+        }
+        if(collision.gameObject.CompareTag("RecycleDrop"))
+        {
+            DestroyWaterDrop();
         }
     }
 

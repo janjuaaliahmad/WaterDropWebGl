@@ -8,7 +8,6 @@ public class PlasticBottleDrop : MonoBehaviour
 {
     // Start is called before the first frame update
     private Transform obj;
-    public GameObject full, Splash;
     public Rigidbody2D rig;
 
     void Start()
@@ -18,7 +17,6 @@ public class PlasticBottleDrop : MonoBehaviour
         
     }
 
-    // Update is called once per frame
     void Update()
     {
         
@@ -28,11 +26,11 @@ public class PlasticBottleDrop : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Base"))
         {
-            Invoke("DestroyWaterDrop",1f);
+            Invoke("DestroyBottle",1f);
         }
     }
 
-    private void DestroyWaterDrop()
+    private void DestroyBottle()
     {
         Destroy(this.gameObject);
     }

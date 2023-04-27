@@ -9,6 +9,8 @@ TagManager:
   - Drop
   - SplashDrop
   - PlasticBottle
+  - Clouds
+  - RecycleDrop
   layers:
   - Default
   - TransparentFX

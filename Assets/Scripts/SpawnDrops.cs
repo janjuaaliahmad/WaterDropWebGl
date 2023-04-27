@@ -9,7 +9,9 @@ public class SpawnDrops : MonoBehaviour
     [SerializeField]
     private GameObject waterDrop;
     [SerializeField]
-    private GameObject BottleDrop; 
+    private GameObject BottleDrop;
+    [SerializeField]
+    private GameObject RecycleDrop; 
 
     [SerializeField]
     private GameObject DropContainer;
@@ -17,23 +19,18 @@ public class SpawnDrops : MonoBehaviour
 
     public float minSpawnDelay = 1f;
     public float maxSpawnDelay = 1.5f;
+    public float maxSpawnDelayRoutine = 1.5f;
     public float maxSpawnBottleDelay = 1.5f;
     public float maxLifetime = 5f;
     public List<RectTransform> Clouds;
 
     static public bool stopSpawning = false;
-  //  private GameObject[] places;
     private void OnEnable()
     {
-        // places = new GameObject[maxWaterPump - minWaterPump+1];
        InvokeRepeating("Spawn", 0f, maxSpawnDelay);
+       InvokeRepeating("RecycleDropSpawn", 5f, 15f);
         StartCoroutine(spawnWay());
         StartCoroutine(spawnBottleWay());
-    }
-
-    private void OnDisable()
-    {
-       
     }
     void Start()
     {
@@ -42,13 +39,6 @@ public class SpawnDrops : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-    }
-
-
-  
     private void Spawn()
     {
         if (stopSpawning == true)
@@ -57,7 +47,6 @@ public class SpawnDrops : MonoBehaviour
             return;
         }
         int pos = Random.Range(0,  Clouds.Count);
-        print(pos);
         if (Clouds[pos].position.x<800 && Clouds[pos].position.x > -800)
         {
             Vector3 position = new Vector3(Clouds[pos].position.x, 4, 0);
@@ -66,6 +55,23 @@ public class SpawnDrops : MonoBehaviour
         else
         {
             Spawn();
+        }
+    } private void RecycleDropSpawn()
+    {
+        if (stopSpawning == true)
+        {
+            stopSpawn();
+            return;
+        }
+        int pos = Random.Range(0,  Clouds.Count);
+        if (Clouds[pos].position.x<800 && Clouds[pos].position.x > -800)
+        {
+            Vector3 position = new Vector3(Clouds[pos].position.x, 4, 0);
+            GameObject NewDrop = Instantiate(RecycleDrop, position, Quaternion.identity);
+        }
+        else
+        {
+            RecycleDropSpawn();
         }
     }
     private void BottleSpawn()
@@ -94,14 +100,13 @@ public class SpawnDrops : MonoBehaviour
         while (!stopSpawning)
         {
             int pos = Random.Range(0, Clouds.Count);
-            print(pos);
             if (Clouds[pos].position.x < 800 && Clouds[pos].position.x > -800)
             {
 
                 Vector3 position = new Vector3(Clouds[pos].position.x, 4, 0);
                 GameObject NewDrop = Instantiate(waterDrop, position, Quaternion.identity);
             }
-            yield return new WaitForSeconds(3f);
+            yield return new WaitForSeconds(StaticValues.spawnSpeed);
         }
     }
     IEnumerator spawnBottleWay()
@@ -110,13 +115,12 @@ public class SpawnDrops : MonoBehaviour
         while (!stopSpawning)
         {
             int pos = Random.Range(0, Clouds.Count);
-            print(pos);
             if (Clouds[pos].position.x < 800 && Clouds[pos].position.x > -800)
             {
                 Vector3 position = new Vector3(Clouds[pos].position.x, 4, 0);
                 GameObject newBottle = Instantiate(BottleDrop, position, Quaternion.identity);
             }
-            yield return new WaitForSeconds(6f);
+            yield return new WaitForSeconds(10f);
         }
     }
    
@@ -124,7 +128,6 @@ public class SpawnDrops : MonoBehaviour
     {
         if (stopSpawning == true)
         {
-            
             CancelInvoke("Spawn");
             CancelInvoke("BottleSpawn");
             StopAllCoroutines();

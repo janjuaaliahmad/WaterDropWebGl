@@ -35,17 +35,11 @@ public class WaterBottle : MonoBehaviour
         _audioSource.clip = _bounceSoundClip;
         SpeedOfBottle.text = speedx.ToString();
         HighScore.text = PlayerPrefs.GetInt("ScoreIs",0).ToString();
+        Cursor.lockState = CursorLockMode.Locked;
     }
-    bool startMove = false,isLeftMove;
-    // Update is called once per frame
     void Update()
     {
-        
         if (toStop == true) return;
-
-        if (Input.GetKeyDown(KeyCode.UpArrow)) increseSpeed();
-        if (Input.GetKeyDown(KeyCode.DownArrow)) decreaseSpeed();
-
         if (Input.GetKeyDown(KeyCode.R) )
         {
             StaticValues.lives = 3;
@@ -53,17 +47,18 @@ public class WaterBottle : MonoBehaviour
             SpawnDrops.stopSpawning = false;
             SceneManager.LoadScene(0);
         }
-       /* if(startMove)
-        {
-            if(isLeftMove)
-            {
-                GetComponent<Rigidbody2D>().velocity = new Vector2(-speedx, 0);
-            }
-            else
-            {
-                GetComponent<Rigidbody2D>().velocity = new Vector2(speedx, 0);
-            }
-        }*/
+        #region Buttons code
+        /* if(startMove)
+         {
+             if(isLeftMove)
+             {
+                 GetComponent<Rigidbody2D>().velocity = new Vector2(-speedx, 0);
+             }
+             else
+             {
+                 GetComponent<Rigidbody2D>().velocity = new Vector2(speedx, 0);
+             }
+         }*/
         /* if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
          {
              GetComponent<Rigidbody2D>().velocity = new Vector2(speedx, 0);
@@ -80,42 +75,57 @@ public class WaterBottle : MonoBehaviour
          {
              GetComponent<Rigidbody2D>().velocity = new Vector2(-0, 0);
          }*/
+        #endregion
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            Cursor.lockState = CursorLockMode.None;
+        }
+
+        if (Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer)
+        {
+            if (Input.touchCount ==1 && !toStop)
+            {
+                Touch touch = Input.GetTouch(0);
+                float touchDeltaPosition = touch.deltaPosition.x;
+                transform.position += new Vector3(touchDeltaPosition * speedx * Time.deltaTime, 0, 0);
+            }
+        }
+        else
+        {
+            if (!toStop)
+            {
+                float mouseX = Input.GetAxis("Mouse X");
+                transform.position += new Vector3(mouseX * speedx * Time.deltaTime, 0, 0);
+            }
+        }
+    
     }
     public void MoveLeft()
     {
-       isLeftMove = true;
-        startMove = true;
+      
         GetComponent<Rigidbody2D>().velocity = new Vector2(-speedx, 0);
     }
     public void MoveRight()
     {
-        isLeftMove = false;
-        startMove = true;
         GetComponent<Rigidbody2D>().velocity = new Vector2(speedx, 0);
     }
 
     public void StopMove()
     {
-        startMove = false;
         GetComponent<Rigidbody2D>().velocity = new Vector2(0, 0);
     }
     private void FixedUpdate()
     {
         if (transformComponent.position.x >= 14.5f)
         {
-            _audioSource.clip = _bounceSoundClip;
-            _audioSource.Play();
             toStop = true;
-            stopbasket(16.5f,-0.4f);
-
+            stopbasket(13.5f,-0.4f);
             return;
         }
         if (transformComponent.position.x <= -14.5f)
         {
-            _audioSource.clip = _bounceSoundClip;
-            _audioSource.Play();
             toStop = true;
-            stopbasket(-16.5f, 0.4f);
+            stopbasket(-13.5f, 0.4f);
             return;
         }
     }
@@ -129,25 +139,6 @@ public class WaterBottle : MonoBehaviour
         toStop = false;
     }
 
-    void increseSpeed()
-    {
-        if (speedx < 10)
-        {
-            speedx++;
-            SpeedOfBottle.text = speedx.ToString();
-        }
-    }
-
-    void decreaseSpeed()
-    {
-        if (speedx > 1)
-        {
-            speedx--;
-            SpeedOfBottle.text = speedx.ToString();
-        }
-
-    }
-    BoxCollider2D collider2D;
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Drop"))
@@ -161,35 +152,39 @@ public class WaterBottle : MonoBehaviour
             if (sc>10)
             {
                 speedx++;
-                WaterSprite.sprite = fullBottle;
-                Vector3 tempPos = WaterSprite.transform.localPosition;
-                tempPos.y = 0.75f;
-                WaterSprite.transform.localPosition =tempPos;
-                collider2D = GetComponent<BoxCollider2D>();
-              //  collider2D.offset = new Vector2(collider2D.offset.x, 2.343157f);
-             //   collider2D.size = new Vector2(collider2D.size.x, 6.612345f);
+                StaticValues.spawnSpeed -=.7f;
             }
             if (sc >= 30)
             {
                 speedx++;
+                StaticValues.spawnSpeed -= .8f;
             }
             if (sc >= 40)
             {
                 speedx++;
+                StaticValues.spawnSpeed -= .5f;
             }
             if (sc >= 50)
             {
                 speedx++;
+                StaticValues.spawnSpeed -= .5f;
             }
             if (sc >= 60)
             {
                 speedx++;
+                StaticValues.spawnSpeed -= .2f;
             }
 
         }
         if (collision.gameObject.CompareTag("PlasticBottle"))
         {
             LifeLogic();
+            Destroy(collision.gameObject);
+        } if (collision.gameObject.CompareTag("RecycleDrop"))
+        {
+            if (StaticValues.lives < 4)
+            { StaticValues.lives++; }
+            life.text = StaticValues.lives.ToString();
             Destroy(collision.gameObject);
         }
     }
@@ -199,7 +194,6 @@ public class WaterBottle : MonoBehaviour
         _audioSource.Play();
         if (StaticValues.lives > 0)
         {
-            
             StaticValues.lives--;
             life.text = StaticValues.lives.ToString();
         }
