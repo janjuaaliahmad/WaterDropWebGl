@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using TMPro;
+
 public class SpawnDrops : MonoBehaviour
 {
     // Start is called before the first frame update
@@ -49,14 +49,31 @@ public class SpawnDrops : MonoBehaviour
         int pos = Random.Range(0,  Clouds.Count);
         if (Clouds[pos].position.x<800 && Clouds[pos].position.x > -800)
         {
-            Vector3 position = new Vector3(Clouds[pos].position.x, 4, 0);
+            Vector3 position = new Vector3(0, 0, 90);
             GameObject NewDrop = Instantiate(waterDrop, position, Quaternion.identity);
+            NewDrop.transform.SetParent(Clouds[pos].transform);
+            StartCoroutine(unParentChild(NewDrop));
         }
         else
         {
             Spawn();
         }
-    } private void RecycleDropSpawn()
+    }
+    IEnumerator unParentChild(GameObject gb)
+    {
+        gb.transform.position = Vector3.zero; 
+        gb.transform.localPosition = Vector3.zero;
+        Vector3 vector = Vector3.zero;
+
+        yield return new WaitForSeconds(.5f);
+        if (gb != null)
+            gb.transform.SetParent(null);
+        if (gb != null)
+             vector = gb.transform.localPosition;
+        if (gb != null)
+            gb.transform.localPosition = new Vector3(vector.x, vector.y, 90);
+    }
+    private void RecycleDropSpawn()
     {
         if (stopSpawning == true)
         {
@@ -103,15 +120,18 @@ public class SpawnDrops : MonoBehaviour
             if (Clouds[pos].position.x < 800 && Clouds[pos].position.x > -800)
             {
 
-                Vector3 position = new Vector3(Clouds[pos].position.x, 4, 0);
+                Vector3 position = new Vector3(0, 0, 90);
                 GameObject NewDrop = Instantiate(waterDrop, position, Quaternion.identity);
+                NewDrop.transform.SetParent(Clouds[pos].transform);
+                StartCoroutine(unParentChild(NewDrop));
             }
             yield return new WaitForSeconds(StaticValues.spawnSpeed);
         }
     }
     IEnumerator spawnBottleWay()
     {
-        
+            yield return new WaitForSeconds(6f);
+
         while (!stopSpawning)
         {
             int pos = Random.Range(0, Clouds.Count);
