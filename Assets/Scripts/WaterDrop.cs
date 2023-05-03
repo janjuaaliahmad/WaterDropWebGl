@@ -10,7 +10,8 @@ public class WaterDrop : MonoBehaviour
     private Transform obj;
     public GameObject full, Splash;
     public Rigidbody2D rig;
-
+    bool isHit = false;
+    public SpawnDrops spawnDrops;
     void Start()
     {
         obj = GetComponent<Transform>();
@@ -21,13 +22,7 @@ public class WaterDrop : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Base"))
         {
-            rig.bodyType = RigidbodyType2D.Static;
-            full.SetActive(false);
-            Destroy(full);
-            Splash.SetActive(true);
-            this.GetComponent<BoxCollider2D>().isTrigger = true;
-            
-            Invoke("DestroyWaterDrop", StaticValues.MaxLifeTimeAfterCollision);
+            DestroyWaterDrop();
         }
         if(collision.gameObject.CompareTag("PlasticBottle"))
         {
@@ -37,10 +32,26 @@ public class WaterDrop : MonoBehaviour
         {
             DestroyWaterDrop();
         }
+        if(collision.gameObject.CompareTag("Drop"))
+        {
+            if(!collision.gameObject.GetComponent<WaterDrop>().isHit)
+            {
+                collision.gameObject.GetComponent<WaterDrop>().isHit = true;
+                collision.gameObject.GetComponent<Rigidbody2D>().gravityScale = .35f;
+                isHit = true;
+                rig.gravityScale = Random.Range(.06f, .1f);
+            }
+               
+           
+        }
     }
 
     private void DestroyWaterDrop()
     {
+        if (spawnDrops != null)
+        {
+            spawnDrops.Spawn();
+        }
         Destroy(this.gameObject);
     }
 }

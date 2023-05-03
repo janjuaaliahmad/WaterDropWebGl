@@ -28,7 +28,7 @@ public class SpawnDrops : MonoBehaviour
     private void OnEnable()
     {
        InvokeRepeating("Spawn", 0f, maxSpawnDelay);
-       InvokeRepeating("RecycleDropSpawn", 5f, 15f);
+       InvokeRepeating("RecycleDropSpawn", 3.5f, 7f);
         StartCoroutine(spawnWay());
         StartCoroutine(spawnBottleWay());
     }
@@ -39,7 +39,7 @@ public class SpawnDrops : MonoBehaviour
         }
     }
 
-    private void Spawn()
+    public void Spawn()
     {
         if (stopSpawning == true)
         {
@@ -51,6 +51,7 @@ public class SpawnDrops : MonoBehaviour
         {
             Vector3 position = new Vector3(0, 0, 90);
             GameObject NewDrop = Instantiate(waterDrop, position, Quaternion.identity);
+            NewDrop.GetComponent<WaterDrop>().spawnDrops = this; 
             NewDrop.transform.SetParent(Clouds[pos].transform);
             StartCoroutine(unParentChild(NewDrop));
         }
@@ -110,27 +111,33 @@ public class SpawnDrops : MonoBehaviour
             BottleSpawn();
         }
     }
-
+    int posSpawn = 0;
     IEnumerator spawnWay()
     {
         
         while (!stopSpawning)
         {
-            int pos = Random.Range(0, Clouds.Count);
-            if (Clouds[pos].position.x < 800 && Clouds[pos].position.x > -800)
+            if (Clouds[posSpawn].position.x < 800 && Clouds[posSpawn].position.x > -800)
             {
 
                 Vector3 position = new Vector3(0, 0, 90);
                 GameObject NewDrop = Instantiate(waterDrop, position, Quaternion.identity);
-                NewDrop.transform.SetParent(Clouds[pos].transform);
+                NewDrop.GetComponent<WaterDrop>().spawnDrops = this;
+                NewDrop.GetComponent<Rigidbody2D>().gravityScale = Random.Range(.06f, .1f);
+                NewDrop.transform.SetParent(Clouds[posSpawn].transform);
                 StartCoroutine(unParentChild(NewDrop));
             }
             yield return new WaitForSeconds(StaticValues.spawnSpeed);
+            posSpawn++;
+            if (posSpawn==5)
+            {
+                posSpawn = 0;
+            }
         }
     }
     IEnumerator spawnBottleWay()
     {
-            yield return new WaitForSeconds(6f);
+            yield return new WaitForSeconds(StaticValues.spawnSpeed+1f);
 
         while (!stopSpawning)
         {

@@ -20,10 +20,16 @@ public class WaterBottle : MonoBehaviour
     [SerializeField]
     private AudioClip _LifeLossClip;
     [SerializeField]
+    private AudioClip _RecyclePickClip;
+    [SerializeField]
     private SpriteRenderer WaterSprite;
     [SerializeField]
     private Sprite fullBottle;
-
+    [SerializeField]
+    private GameObject CollectParticles;
+    [SerializeField]
+    private Transform particles_Parent;
+    Queue<GameObject> CollectParticlesQueue = new Queue<GameObject>();
     public int speedx = 3;
 
     public TextMeshProUGUI score,HighScore;
@@ -33,10 +39,12 @@ public class WaterBottle : MonoBehaviour
         transformComponent = GetComponent<Transform>();
         _audioSource= GetComponent<AudioSource>();
         _audioSource.clip = _bounceSoundClip;
+     
         SpeedOfBottle.text = speedx.ToString();
         HighScore.text = PlayerPrefs.GetInt("ScoreIs",0).ToString();
-        Cursor.lockState = CursorLockMode.Locked;
     }
+    
+
     void Update()
     {
         if (toStop == true) return;
@@ -152,12 +160,12 @@ public class WaterBottle : MonoBehaviour
             if (sc==10)
             {
                 speedx++;
-                StaticValues.spawnSpeed -=.5f;
+                StaticValues.spawnSpeed -=1f;
             }
             if (sc == 30)
             {
                 speedx++;
-                StaticValues.spawnSpeed -= .2f;
+                StaticValues.spawnSpeed -= 1f;
             }
             if (sc == 40)
             {
@@ -167,12 +175,18 @@ public class WaterBottle : MonoBehaviour
             if (sc == 50)
             {
                 speedx++;
-                StaticValues.spawnSpeed -= .2f;
+                StaticValues.spawnSpeed -= .5f;
             }
             if (sc == 60)
             {
                 speedx++;
-                StaticValues.spawnSpeed -= .5f;
+                StaticValues.spawnSpeed -= .7f;
+            }
+
+            if(!CollectParticles.activeInHierarchy)
+            {
+                CollectParticles.SetActive(true);
+                Invoke("disableParticles", .45f);
             }
         }
         if (collision.gameObject.CompareTag("PlasticBottle"))
@@ -181,11 +195,16 @@ public class WaterBottle : MonoBehaviour
             Destroy(collision.gameObject);
         } if (collision.gameObject.CompareTag("RecycleDrop"))
         {
-            if (StaticValues.lives < 4)
-            { StaticValues.lives++; }
+            _audioSource.clip = _RecyclePickClip;
+            _audioSource.Play();
+            StaticValues.lives++; 
             life.text = StaticValues.lives.ToString();
             Destroy(collision.gameObject);
         }
+    }
+    void disableParticles()
+    {
+        CollectParticles.SetActive(false);
     }
     public void LifeLogic()
     {
