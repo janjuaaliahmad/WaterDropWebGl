@@ -36,10 +36,10 @@ public class WaterDrop : MonoBehaviour
         {
             if(!collision.gameObject.GetComponent<WaterDrop>().isHit)
             {
-                collision.gameObject.GetComponent<WaterDrop>().isHit = true;
+               /* collision.gameObject.GetComponent<WaterDrop>().isHit = true;
                 collision.gameObject.GetComponent<Rigidbody2D>().gravityScale = .35f;
                 isHit = true;
-                rig.gravityScale = Random.Range(.06f, .1f);
+                rig.gravityScale = Random.Range(.06f, .1f);*/
             }
                
            
@@ -50,7 +50,7 @@ public class WaterDrop : MonoBehaviour
     {
         if (spawnDrops != null)
         {
-            spawnDrops.Spawn();
+            //spawnDrops.Spawn();
         }
         Destroy(this.gameObject);
     }

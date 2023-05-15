@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
+using System;
+using UnityEngine.UI;
 
 public class WaterBottle : MonoBehaviour
 {
@@ -28,10 +30,15 @@ public class WaterBottle : MonoBehaviour
     [SerializeField]
     private GameObject CollectParticles;
     [SerializeField]
+    private GameObject GameEndParticles;
+    [SerializeField]
+    private GameObject CapBottle;
+    [SerializeField]
     private Transform particles_Parent;
     Queue<GameObject> CollectParticlesQueue = new Queue<GameObject>();
     public int speedx = 3;
-
+    public TextMeshProUGUI TimerText;
+    public float GameTime = 30;
     public TextMeshProUGUI score,HighScore;
     void Start()
     {
@@ -44,17 +51,47 @@ public class WaterBottle : MonoBehaviour
         HighScore.text = PlayerPrefs.GetInt("ScoreIs",0).ToString();
     }
     
+    public void UpdateLevelTimer(float totalSeconds)
+    {
+        int minutes = Mathf.FloorToInt(totalSeconds / 60f);
+        int seconds = Mathf.RoundToInt(totalSeconds % 60f);
+        if (seconds == 60)
+        {
+            seconds = 0;
+            minutes += 1;
+        }
+        if(seconds == 0)
+        {
+            toStop = true;
+            SpawnDrops.stopSpawning = true;
+          //  instruction.text = "GameOver over press R to play again";
+            PlayerPrefs.SetInt("ScoreIs", int.Parse(score.text.Trim()));
+            GameEndParticles.SetActive(true);
+            CapBottle.SetActive(true);
+        }
+        TimerText.text = minutes.ToString("00") + ":" + seconds.ToString("00");
+    }
+    public void RestartGame()
+    {
+        StaticValues.lives = 3;
+        Time.timeScale = 1;
+        SpawnDrops.stopSpawning = false;
+        SceneManager.LoadScene(0);
+    }
 
     void Update()
     {
+      
         if (toStop == true) return;
-        if (Input.GetKeyDown(KeyCode.R) )
+        GameTime -= Time.deltaTime;
+        UpdateLevelTimer(GameTime);
+      /*  if (Input.GetKeyDown(KeyCode.R) )
         {
             StaticValues.lives = 3;
             Time.timeScale = 1;
             SpawnDrops.stopSpawning = false;
             SceneManager.LoadScene(0);
-        }
+        }*/
         #region Buttons code
         /* if(startMove)
          {
@@ -197,8 +234,11 @@ public class WaterBottle : MonoBehaviour
         {
             _audioSource.clip = _RecyclePickClip;
             _audioSource.Play();
-            StaticValues.lives++; 
-            life.text = StaticValues.lives.ToString();
+            int sc = int.Parse(score.text);
+            sc +=5;
+            score.text = sc.ToString();
+            /*// StaticValues.lives++; 
+             life.text = StaticValues.lives.ToString();*/
             Destroy(collision.gameObject);
         }
     }
