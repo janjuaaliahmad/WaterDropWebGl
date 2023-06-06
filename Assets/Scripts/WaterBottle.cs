@@ -161,17 +161,35 @@ public class WaterBottle : MonoBehaviour
     }
     private void FixedUpdate()
     {
-        if (transformComponent.position.x >= 14.5f)
+        if (screenCanvasSetter.Instance && screenCanvasSetter.Instance.isLand)
         {
-            toStop = true;
-            stopbasket(13.5f,-0.4f);
-            return;
+            if (transformComponent.position.x >= 14.5f)
+            {
+                toStop = true;
+                stopbasket(13.5f, -0.4f);
+                return;
+            }
+            if (transformComponent.position.x <= -14.5f)
+            {
+                toStop = true;
+                stopbasket(-13.5f, 0.4f);
+                return;
+            }
         }
-        if (transformComponent.position.x <= -14.5f)
-        {
-            toStop = true;
-            stopbasket(-13.5f, 0.4f);
-            return;
+        else if(screenCanvasSetter.Instance && !screenCanvasSetter.Instance.isLand)
+                {
+            if (transformComponent.position.x >= 4.5f)
+            {
+                toStop = true;
+                stopbasket(3.8f, -0.4f);
+                return;
+            }
+            if (transformComponent.position.x <= -4.5f)
+            {
+                toStop = true;
+                stopbasket(3.8f, 0.4f);
+                return;
+            }
         }
     }
 
@@ -228,6 +246,9 @@ public class WaterBottle : MonoBehaviour
         }
         if (collision.gameObject.CompareTag("PlasticBottle"))
         {
+            int sc = int.Parse(score.text);
+            sc -= 2;
+            score.text = sc.ToString();
             LifeLogic();
             Destroy(collision.gameObject);
         } if (collision.gameObject.CompareTag("RecycleDrop"))

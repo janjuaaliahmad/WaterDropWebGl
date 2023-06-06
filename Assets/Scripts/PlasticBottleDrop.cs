@@ -15,6 +15,7 @@ public class PlasticBottleDrop : MonoBehaviour
         obj = GetComponent<Transform>();
         rig = GetComponent<Rigidbody2D>();
         
+        
     }
 
     void Update()

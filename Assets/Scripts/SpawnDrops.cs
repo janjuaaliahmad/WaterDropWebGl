@@ -26,6 +26,7 @@ public class SpawnDrops : MonoBehaviour
     public float maxSpawnBottleDelay = 1.5f;
     public float maxLifetime = 5f;
     public List<RectTransform> Clouds;
+    public Transform CloudParent;
     static public bool stopSpawning = false;
     private void OnEnable()
     {
@@ -40,6 +41,22 @@ public class SpawnDrops : MonoBehaviour
             Instance = this;
         }
     }
+    private void Update()
+    {
+        if(screenCanvasSetter.Instance && screenCanvasSetter.Instance.isLand)
+        {
+            CloudParent.localPosition = new Vector3(0f, 510f, 0f);
+            //RectTransform parentRectTransform = rectTransform.parent.GetComponent<RectTransform>();
+
+            //// Set the anchored position to the top
+            //rectTransform.anchoredPosition = new Vector2(rectTransform.anchoredPosition.x, parentRectTransform.sizeDelta.y / 2f);
+
+        }
+        else if(screenCanvasSetter.Instance && !screenCanvasSetter.Instance.isLand)
+        {
+            CloudParent.localPosition = new Vector3(0f, 550f, 0f);
+        }
+    }
     int TempPos = 0;
     public void Spawn()
     {
@@ -50,24 +67,31 @@ public class SpawnDrops : MonoBehaviour
             return;
         }
         int pos = Random.Range(0, Clouds.Count);
-        print(TempPos + "  is strt " + pos + "  spawn pos is "+ posSpawn);
+        print(TempPos + "  is strt " + pos + "  spawn pos is " + posSpawn);
 
         if (pos == TempPos || pos == posSpawn)
         {
-          if( pos!=0 && pos%4 ==0)
+            if (pos != 0 && pos % 4 == 0)
             {
                 pos -= 2;
 
             }
-          else if(pos==0)
+            else if (pos == 0)
             {
-                pos = 0+ Random.Range(1, Clouds.Count);
+                pos = 0 + Random.Range(1, Clouds.Count);
             }
-          else { pos = 0; }
+            else { pos = 0; }
         }
         print(pos);
-        TempPos = pos;
 
+        if (screenCanvasSetter.Instance && !screenCanvasSetter.Instance.isLand)
+        {
+            if (pos == 0 || pos>3)
+            {
+                pos = Random.Range(1, 4);    
+            }
+        }
+        TempPos = pos;
         if (Clouds[pos].position.x<800 && Clouds[pos].position.x > -800)
         {
             print("pos is invoke" + pos);
@@ -207,7 +231,7 @@ public class SpawnDrops : MonoBehaviour
                 GameObject newBottle = Instantiate(BottleDrop, position, Quaternion.identity);
                 drops.Add(newBottle.GetComponent<Rigidbody2D>());
             }
-            yield return new WaitForSeconds(10f);
+            yield return new WaitForSeconds(2f);
         }
     }
    

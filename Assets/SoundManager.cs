@@ -9,32 +9,29 @@ public class SoundManager : MonoBehaviour
    
     public void SoundSFxCheck(GameObject gb )
     {
-        if(StaticValues.isSFxSound)
+        if(gb.activeSelf && gb.activeInHierarchy &&  SoundSfxSource.volume==0)
         {
-            StaticValues.isSFxSound = false;
-            SoundSfxSource.volume = 0f;
-            gb.gameObject.SetActive(true);
+            SoundSfxSource.volume = 0.65f;
+            gb.gameObject.SetActive(false);
         }
         else
         {
-            StaticValues.isSFxSound = true;
-            SoundSfxSource.volume = 0.65f;
-            gb.gameObject.SetActive(false);
+            SoundSfxSource.volume = 0f;
+            gb.gameObject.SetActive(true);
         }
     }
     public void MusicCheck(GameObject gb )
     {
-        if (StaticValues.isMusic)
+        if (gb.activeSelf && gb.activeInHierarchy && MusicSource.volume == 0)
         {
-            gb.gameObject.SetActive(true);
-            StaticValues.isMusic = false;
-            MusicSource.volume = 0f;
+            gb.gameObject.SetActive(false);
+            MusicSource.volume = .4f;
+
         }
         else
         {
-            StaticValues.isMusic = true;
-            gb.gameObject.SetActive(false);
-            MusicSource.volume = .4f;
+            gb.gameObject.SetActive(true);
+            MusicSource.volume = 0f;
         }
     }
     public void DisableTimeScale()
