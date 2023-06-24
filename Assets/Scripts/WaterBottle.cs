@@ -215,12 +215,12 @@ public class WaterBottle : MonoBehaviour
             if (sc==10)
             {
                 speedx++;
-                StaticValues.spawnSpeed -=1f;
+                StaticValues.spawnSpeed -=.7f;
             }
             if (sc == 30)
             {
                 speedx++;
-                StaticValues.spawnSpeed -= 1f;
+                StaticValues.spawnSpeed -= .3f;
             }
             if (sc == 40)
             {
